@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Payment App" />
   <title>Payment App</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -31,21 +34,13 @@
       justify-content: center;
       padding: 20px 16px 96px;
     }
-    .app {
-      width: 100%;
-      max-width: 420px;
-    }
+    .app { width: 100%; max-width: 420px; }
     .header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 18px;
       padding: 4px 2px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
     .logo {
       width: 36px;
@@ -59,12 +54,8 @@
       font-size: 18px;
       box-shadow: 0 4px 16px var(--red-glow);
     }
-    .brand h1 {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-    .brand span { color: var(--red); }
+    .header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .header span { color: var(--red); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -128,7 +119,7 @@
       justify-content: center;
       gap: 8px;
       text-decoration: none;
-      transition: transform 0.12s, opacity 0.15s;
+      transition: transform 0.12s;
     }
     .btn:active { transform: scale(0.98); }
     .btn-red {
@@ -142,22 +133,11 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .result-card {
-      display: none;
-      text-align: center;
-    }
+    .result-card { display: none; text-align: center; }
     .result-card.show { display: block; }
-    .amount-display {
-      font-size: 34px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
+    .amount-display { font-size: 34px; font-weight: 800; margin-bottom: 4px; }
     .amount-display span { color: var(--red); }
-    .meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
     .timer-badge {
       display: inline-block;
       background: rgba(225, 29, 72, 0.14);
@@ -185,11 +165,7 @@
       display: block;
       margin: 0 auto;
     }
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
     .error {
       color: #fb7185;
       font-size: 13px;
@@ -197,19 +173,33 @@
       display: none;
       text-align: center;
     }
-    .expired-box {
-      padding: 28px 16px;
+    .expired-box { padding: 28px 16px; text-align: center; }
+    .expired-box h2 { color: var(--red); font-size: 20px; margin-bottom: 8px; }
+    .expired-box p { color: var(--muted); font-size: 14px; }
+
+    /* OFFLINE OVERLAY */
+    .offline-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
       text-align: center;
     }
-    .expired-box h2 {
-      color: var(--red);
-      font-size: 20px;
-      margin-bottom: 8px;
+    .offline-overlay.show { display: flex; }
+    .offline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      max-width: 340px;
+      width: 100%;
     }
-    .expired-box p {
-      color: var(--muted);
-      font-size: 14px;
-    }
+    .offline-card h2 { color: var(--red); font-size: 22px; margin-bottom: 8px; }
+    .offline-card p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
 
     /* BOTTOM SLIDE-UP HISTORY DRAWER */
     .drawer-backdrop {
@@ -221,10 +211,7 @@
       transition: opacity 0.25s;
       z-index: 40;
     }
-    .drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .history-drawer {
       position: fixed;
       left: 50%;
@@ -245,9 +232,7 @@
       overflow: hidden;
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
     }
-    .history-drawer.open {
-      height: 76vh;
-    }
+    .history-drawer.open { height: 76vh; }
     .drawer-handle-bar {
       padding: 10px 20px 14px;
       cursor: pointer;
@@ -281,11 +266,7 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-    .drawer-toggle-text {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .drawer-toggle-text { font-size: 12px; color: var(--muted); font-weight: 600; }
     .history-list {
       flex: 1;
       overflow-y: auto;
@@ -312,16 +293,9 @@
       align-items: flex-start;
       margin-bottom: 6px;
     }
-    .tx-amount {
-      font-size: 18px;
-      font-weight: 800;
-    }
+    .tx-amount { font-size: 18px; font-weight: 800; }
     .tx-amount span { color: var(--red); }
-    .tx-time {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: right;
-    }
+    .tx-time { font-size: 11px; color: var(--muted); text-align: right; }
     .tx-msg {
       font-size: 13px;
       color: #d4d4d8;
@@ -342,7 +316,6 @@
       padding: 8px 6px;
       border-radius: 10px;
       cursor: pointer;
-      transition: all 0.15s;
     }
     .status-btn.active-paid {
       background: rgba(22, 163, 74, 0.2);
@@ -375,23 +348,27 @@
       transition: all 0.25s;
       z-index: 99;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <!-- NO INTERNET OVERLAY -->
+  <div class="offline-overlay" id="offlineOverlay">
+    <div class="offline-card">
+      <h2>No Internet</h2>
+      <p>Connect to the internet to use Payment App.</p>
+      <button class="btn btn-red" id="retryBtn">Retry</button>
+    </div>
+  </div>
+
   <div class="app">
     <div class="header">
-      <div class="brand">
-        <div class="logo">₹</div>
-        <h1>Payment <span>App</span></h1>
-      </div>
+      <div class="logo">₹</div>
+      <h1>Payment <span>App</span></h1>
     </div>
 
-    <!-- MERCHANT GENERATOR VIEW -->
+    <!-- MERCHANT VIEW -->
     <div id="generator-view">
       <div class="card">
         <div class="field">
@@ -403,7 +380,7 @@
         </div>
         <div class="field">
           <label for="message">Custom Message</label>
-          <textarea id="message" placeholder="e.g. Car detailing advance for Order #101"></textarea>
+          <textarea id="message" placeholder="e.g. Car detailing advance"></textarea>
         </div>
         <button class="btn btn-red" id="generateBtn" style="margin-top: 14px;">
           Generate QR
@@ -422,20 +399,19 @@
           </div>
 
           <div class="actions">
-            <button class="btn btn-red" id="downloadQrBtn">Download QR as Image</button>
-            <a id="waShareBtn" class="btn btn-wa" target="_blank" rel="noopener">Share to WhatsApp</a>
-            <a id="openWaBtn" class="btn btn-dark" href="https://wa.me/" target="_blank" rel="noopener">Open WhatsApp</a>
+            <button class="btn btn-red" id="downloadQrBtn">Download QR</button>
+            <button class="btn btn-wa" id="waShareBtn">Share to WhatsApp</button>
           </div>
         </div>
 
         <div id="merchantExpiredArea" class="expired-box hidden">
           <h2>QR Expired</h2>
-          <p>This QR code has passed its 3-hour limit. Generate a new one above.</p>
+          <p>This QR passed its 3-hour limit. Generate a new one above.</p>
         </div>
       </div>
     </div>
 
-    <!-- CUSTOMER PAY VIEW (OPENED FROM SHARED WHATSAPP LINK) -->
+    <!-- CUSTOMER PAY VIEW (WHEN OPENED FROM SHARED LINK) -->
     <div id="customer-view" class="hidden">
       <div class="card" style="text-align:center;">
         <div id="custActiveArea">
@@ -456,20 +432,20 @@
 
         <div id="custExpiredArea" class="expired-box hidden">
           <h2>Payment Link Expired</h2>
-          <p>This payment QR was valid for 3 hours and has expired. Please request a new link.</p>
+          <p>This payment QR was valid for 3 hours and has expired.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM SLIDE-UP HISTORY DRAWER -->
+  <!-- BOTTOM SLIDE-UP TRANSACTIONS HISTORY -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <div class="history-drawer" id="historyDrawer">
     <div class="drawer-handle-bar" id="drawerHandle">
       <div class="handle-pill"></div>
       <div class="drawer-header">
         <div class="drawer-title">
-          History <span class="count-badge" id="historyCount">0</span>
+          Transactions History <span class="count-badge" id="historyCount">0</span>
         </div>
         <div class="drawer-toggle-text" id="drawerToggleText">Tap to open</div>
       </div>
@@ -483,10 +459,12 @@
     // ===== BACKEND CONFIG =====
     const UPI_ID = "8125388033@ibl";
     const SHOP_NAME = "Detailing Mafia Car Decor";
-    const QR_DURATION_MS = 3 * 60 * 60 * 1000; // 3 hours
+    const QR_DURATION_MS = 3 * 60 * 60 * 1000;
     const HISTORY_KEY = "payapp_tx_history_v1";
     // ==========================
 
+    const offlineOverlay = document.getElementById('offlineOverlay');
+    const retryBtn = document.getElementById('retryBtn');
     const amountInput = document.getElementById('amount');
     const messageInput = document.getElementById('message');
     const generateBtn = document.getElementById('generateBtn');
@@ -510,7 +488,23 @@
     const historyList = document.getElementById('historyList');
 
     let currentTx = null;
+    let currentShareText = '';
     let timerInterval = null;
+
+    // Internet check
+    function updateOnlineStatus() {
+      offlineOverlay.classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    retryBtn.addEventListener('click', () => {
+      if (navigator.onLine) {
+        window.location.reload();
+      } else {
+        showToast('Still offline');
+      }
+    });
+    updateOnlineStatus();
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -558,12 +552,49 @@
       return `${h}:${m}:${s}`;
     }
 
+    function buildQrCardCanvas() {
+      const qrCanvas = qrContainer.querySelector('canvas');
+      const qrImg = qrContainer.querySelector('img');
+      const source = qrCanvas || qrImg;
+      if (!source || !currentTx) return null;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 410;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, canvas.width, 72);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(SHOP_NAME, 160, 32);
+      ctx.fillStyle = '#e11d48';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.fillText('₹' + currentTx.am, 160, 58);
+
+      ctx.drawImage(source, 60, 92, 200, 200);
+
+      ctx.fillStyle = '#18181b';
+      ctx.font = '600 13px system-ui, sans-serif';
+      const msgText = (currentTx.tn || 'Scan to pay via UPI').slice(0, 34);
+      ctx.fillText(msgText, 160, 325);
+
+      const expTimeStr = new Date(currentTx.exp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      ctx.fillStyle = '#71717a';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(UPI_ID, 160, 350);
+      ctx.fillText('Valid until ' + expTimeStr, 160, 374);
+
+      return canvas;
+    }
+
     function loadHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+      catch { return []; }
     }
 
     function saveHistory(list) {
@@ -584,7 +615,7 @@
       historyCount.textContent = list.length;
 
       if (list.length === 0) {
-        historyList.innerHTML = '<div class="empty-history">No transactions yet. Generate a QR to see it here.</div>';
+        historyList.innerHTML = '<div class="empty-history">No transactions yet.</div>';
         return;
       }
 
@@ -641,56 +672,41 @@
       timerInterval = setInterval(tick, 1000);
     }
 
-    // Download QR as clean PNG image
+    // Download QR
     downloadQrBtn.addEventListener('click', () => {
-      if (!currentTx) return;
-      const qrCanvas = qrContainer.querySelector('canvas');
-      const qrImg = qrContainer.querySelector('img');
-      const source = qrCanvas || qrImg;
-      if (!source) return;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 320;
-      canvas.height = 410;
-      const ctx = canvas.getContext('2d');
-
-      // White card background
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Header bar
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(0, 0, canvas.width, 72);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 17px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(SHOP_NAME, 160, 32);
-      ctx.fillStyle = '#e11d48';
-      ctx.font = 'bold 22px system-ui, sans-serif';
-      ctx.fillText('₹' + currentTx.am, 160, 58);
-
-      // Draw QR
-      ctx.drawImage(source, 60, 92, 200, 200);
-
-      // Message & Expiry note
-      ctx.fillStyle = '#18181b';
-      ctx.font = '600 13px system-ui, sans-serif';
-      const msgText = (currentTx.tn || 'Scan to pay via UPI').slice(0, 34);
-      ctx.fillText(msgText, 160, 325);
-
-      ctx.fillStyle = '#71717a';
-      ctx.font = '12px system-ui, sans-serif';
-      ctx.fillText(UPI_ID, 160, 350);
-      ctx.fillText('Valid for 3 hours', 160, 374);
-
+      const canvas = buildQrCardCanvas();
+      if (!canvas) return;
       const link = document.createElement('a');
       link.download = `Payment-QR-${currentTx.am}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
-      showToast('QR image downloaded!');
+      showToast('QR downloaded!');
     });
 
-    // Check if opened by a customer via shared link
+    // Share to WhatsApp (attaches QR image via native share on mobile, falls back to wa.me)
+    waShareBtn.addEventListener('click', async () => {
+      if (!currentTx) return;
+      const canvas = buildQrCardCanvas();
+      if (canvas && navigator.canShare) {
+        try {
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          const file = new File([blob], `Payment-QR-${currentTx.am}.png`, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: SHOP_NAME,
+              text: currentShareText
+            });
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      window.open('https://wa.me/?text=' + encodeURIComponent(currentShareText), '_blank');
+    });
+
+    // Customer view check
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('am') && urlParams.get('exp')) {
       const am = urlParams.get('am').trim();
@@ -722,6 +738,10 @@
       renderHistory();
 
       generateBtn.addEventListener('click', () => {
+        if (!navigator.onLine) {
+          updateOnlineStatus();
+          return;
+        }
         const am = amountInput.value.trim();
         const tn = messageInput.value.trim();
 
@@ -755,13 +775,11 @@
         dispMsg.textContent = tn || SHOP_NAME;
         renderQR(qrContainer, upiUrl);
 
-        const waText =
+        currentShareText =
           `*${SHOP_NAME}*\n` +
           `Amount: *₹${am}*\n` +
           (tn ? `Note: ${tn}\n` : '') +
           `\nPay now (valid for 3 hours):\n${shareUrl}`;
-
-        waShareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(waText);
 
         resultCard.classList.add('show');
         startCountdown(exp, merchantTimer, merchantQrArea, merchantExpiredArea);

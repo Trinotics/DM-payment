@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Payment App</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #09090b;
+      --card: #121216;
+      --input: #1b1b21;
+      --border: #27272f;
+      --red: #e11d48;
+      --red-dark: #be123c;
+      --red-glow: rgba(225, 29, 72, 0.25);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding: 4px 2px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 16px var(--red-glow);
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand span {
+      color: var(--red);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 15px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red-glow);
+    }
+    .amount-wrap {
+      position: relative;
+    }
+    .amount-wrap span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .amount-wrap input {
+      padding-left: 34px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-red {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      box-shadow: 0 8px 20px var(--red-glow);
+    }
+    .btn-dark {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+    }
+    .result-card {
+      display: none;
+      text-align: center;
+    }
+    .result-card.show {
+      display: block;
+    }
+    .amount-display {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .amount-display span { color: var(--red); }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .qr-wrap {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 16px;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+    #qrcode img, #customer-qr img {
+      display: block;
+      margin: 0 auto;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--red);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 99;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .error {
+      color: #fb7185;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">₹</div>
+        <h1>Payment <span>App</span></h1>
+      </div>
+    </div>
+
+    <!-- MERCHANT GENERATOR VIEW -->
+    <div id="generator-view">
+      <div class="card">
+        <div class="field">
+          <label for="upiId">Your UPI ID (pa)</label>
+          <input id="upiId" type="text" placeholder="8125388033@ibl" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="payeeName">Payee / Business Name (pn)</label>
+          <input id="payeeName" type="text" placeholder="Detailing Mafia Car Decor" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="amount">Amount (₹)</label>
+            <div class="amount-wrap">
+              <span>₹</span>
+              <input id="amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="499" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="note">Order Note (tn)</label>
+            <input id="note" type="text" placeholder="Order #101" />
+          </div>
+        </div>
+        <button class="btn btn-red" id="generateBtn" style="margin-top: 16px;">
+          Generate Payment Link &amp; QR
+        </button>
+        <div class="error" id="errorMsg"></div>
+      </div>
+
+      <div class="card result-card" id="resultCard">
+        <div class="amount-display"><span>₹</span><span id="dispAmount" style="color:#fff">0</span></div>
+        <div class="meta" id="dispMeta"></div>
+
+        <div class="qr-wrap">
+          <div id="qrcode"></div>
+        </div>
+
+        <div class="actions">
+          <a id="waShareBtn" class="btn btn-wa" target="_blank" rel="noopener">
+            Share on WhatsApp DM
+          </a>
+          <div class="row">
+            <button class="btn btn-dark" id="copyDmBtn">Copy for IG DM</button>
+            <a id="directUpiBtn" class="btn btn-dark">Open UPI App</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER PAY VIEW (WHEN OPENED FROM DM LINK) -->
+    <div id="customer-view" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="meta" style="margin-bottom:6px;">Payment Request</div>
+        <div class="amount-display"><span>₹</span><span id="custAmount" style="color:#fff">0</span></div>
+        <div class="meta" id="custMeta"></div>
+
+        <div class="qr-wrap">
+          <div id="customer-qr"></div>
+        </div>
+
+        <div class="actions">
+          <a id="custPayBtn" class="btn btn-red">Pay Now via UPI</a>
+          <button class="btn btn-dark" id="custCopyUpiBtn">Copy UPI ID</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const UPI_ID = "8125388033@ibl";
+    const SHOP_NAME = "Detailing Mafia Car Decor";
+
+    const upiInput = document.getElementById('upiId');
+    const nameInput = document.getElementById('payeeName');
+    const amountInput = document.getElementById('amount');
+    const noteInput = document.getElementById('note');
+    const generateBtn = document.getElementById('generateBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const resultCard = document.getElementById('resultCard');
+    const dispAmount = document.getElementById('dispAmount');
+    const dispMeta = document.getElementById('dispMeta');
+    const qrContainer = document.getElementById('qrcode');
+    const waShareBtn = document.getElementById('waShareBtn');
+    const copyDmBtn = document.getElementById('copyDmBtn');
+    const directUpiBtn = document.getElementById('directUpiBtn');
+    const toast = document.getElementById('toast');
+
+    let latestDmText = '';
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function buildUpiLink(pa, pn, am, tn) {
+      const params = new URLSearchParams();
+      params.set('pa', pa);
+      if (pn) params.set('pn', pn);
+      if (am) params.set('am', am);
+      params.set('cu', 'INR');
+      if (tn) params.set('tn', tn);
+      return 'upi://pay?' + params.toString();
+    }
+
+    function buildShareablePageUrl(pa, pn, am, tn) {
+      const base = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      params.set('pa', pa);
+      if (pn) params.set('pn', pn);
+      if (am) params.set('am', am);
+      if (tn) params.set('tn', tn);
+      return base + '?' + params.toString();
+    }
+
+    function renderQR(element, text) {
+      element.innerHTML = '';
+      new QRCode(element, {
+        text: text,
+        width: 200,
+        height: 200,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Check if opened by a customer from a shared DM link
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('pa') && urlParams.get('am')) {
+      const pa = urlParams.get('pa').trim();
+      const pn = (urlParams.get('pn') || SHOP_NAME).trim();
+      const am = urlParams.get('am').trim();
+      const tn = (urlParams.get('tn') || '').trim();
+      const upiUrl = buildUpiLink(pa, pn, am, tn);
+
+      document.getElementById('generator-view').classList.add('hidden');
+      document.getElementById('customer-view').classList.remove('hidden');
+      document.getElementById('custAmount').textContent = am;
+      document.getElementById('custMeta').textContent = pn + (tn ? ' • ' + tn : '') + ' (' + pa + ')';
+      document.getElementById('custPayBtn').href = upiUrl;
+
+      renderQR(document.getElementById('customer-qr'), upiUrl);
+
+      document.getElementById('custCopyUpiBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(pa).then(() => showToast('UPI ID copied!'));
+      });
+    } else {
+      // Load saved merchant details or defaults
+      upiInput.value = localStorage.getItem('payapp_pa') || UPI_ID;
+      nameInput.value = localStorage.getItem('payapp_pn') || SHOP_NAME;
+
+      generateBtn.addEventListener('click', () => {
+        const pa = upiInput.value.trim();
+        const pn = nameInput.value.trim();
+        const am = amountInput.value.trim();
+        const tn = noteInput.value.trim();
+
+        if (!pa || !pa.includes('@')) {
+          errorMsg.textContent = 'Enter a valid UPI ID (example: 8125388033@ibl)';
+          errorMsg.style.display = 'block';
+          return;
+        }
+        if (!am || Number(am) <= 0) {
+          errorMsg.textContent = 'Enter a valid amount greater than ₹0';
+          errorMsg.style.display = 'block';
+          return;
+        }
+        errorMsg.style.display = 'none';
+
+        localStorage.setItem('payapp_pa', pa);
+        localStorage.setItem('payapp_pn', pn);
+
+        const upiUrl = buildUpiLink(pa, pn, am, tn);
+        const webPayUrl = buildShareablePageUrl(pa, pn, am, tn);
+
+        dispAmount.textContent = am;
+        dispMeta.textContent = (pn || pa) + (tn ? ' • ' + tn : '');
+
+        renderQR(qrContainer, upiUrl);
+
+        latestDmText =
+          `Payment Request: ₹${am}` +
+          (tn ? `\nFor: ${tn}` : '') +
+          `\n\nPay here (GPay / PhonePe / Paytm):\n${webPayUrl}`;
+
+        waShareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(latestDmText);
+        directUpiBtn.href = upiUrl;
+        resultCard.classList.add('show');
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      copyDmBtn.addEventListener('click', () => {
+        if (!latestDmText) return;
+        navigator.clipboard.writeText(latestDmText).then(() => showToast('DM link copied!'));
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>

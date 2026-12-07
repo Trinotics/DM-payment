@@ -17,6 +17,8 @@
       --red: #e11d48;
       --red-dark: #be123c;
       --red-glow: rgba(225, 29, 72, 0.25);
+      --green: #16a34a;
+      --amber: #d97706;
       --text: #fafafa;
       --muted: #a1a1aa;
     }
@@ -27,7 +29,7 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 96px;
     }
     .app {
       width: 100%;
@@ -37,7 +39,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding: 4px 2px;
     }
     .brand {
@@ -62,9 +64,7 @@
       font-weight: 800;
       letter-spacing: -0.3px;
     }
-    .brand span {
-      color: var(--red);
-    }
+    .brand span { color: var(--red); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -72,12 +72,8 @@
       padding: 20px;
       margin-bottom: 16px;
     }
-    .field {
-      margin-bottom: 14px;
-    }
-    .field:last-child {
-      margin-bottom: 0;
-    }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
     label {
       display: block;
       font-size: 12px;
@@ -87,7 +83,7 @@
       letter-spacing: 0.6px;
       margin-bottom: 6px;
     }
-    input {
+    input, textarea {
       width: 100%;
       background: var(--input);
       border: 1px solid var(--border);
@@ -96,15 +92,15 @@
       padding: 13px 14px;
       border-radius: 12px;
       outline: none;
+      font-family: inherit;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus {
+    textarea { resize: none; min-height: 76px; }
+    input:focus, textarea:focus {
       border-color: var(--red);
       box-shadow: 0 0 0 3px var(--red-glow);
     }
-    .amount-wrap {
-      position: relative;
-    }
+    .amount-wrap { position: relative; }
     .amount-wrap span {
       position: absolute;
       left: 14px;
@@ -112,17 +108,12 @@
       transform: translateY(-50%);
       color: var(--red);
       font-weight: 800;
-      font-size: 18px;
+      font-size: 20px;
     }
     .amount-wrap input {
-      padding-left: 34px;
-      font-size: 20px;
+      padding-left: 36px;
+      font-size: 22px;
       font-weight: 700;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
     }
     .btn {
       width: 100%;
@@ -145,24 +136,19 @@
       color: #fff;
       box-shadow: 0 8px 20px var(--red-glow);
     }
+    .btn-wa { background: var(--green); color: #fff; }
     .btn-dark {
       background: var(--input);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-wa {
-      background: #16a34a;
-      color: #fff;
-    }
     .result-card {
       display: none;
       text-align: center;
     }
-    .result-card.show {
-      display: block;
-    }
+    .result-card.show { display: block; }
     .amount-display {
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
       margin-bottom: 4px;
     }
@@ -170,7 +156,23 @@
     .meta {
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 18px;
+      margin-bottom: 12px;
+    }
+    .timer-badge {
+      display: inline-block;
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .timer-badge.expired {
+      background: #27272f;
+      border-color: #3f3f46;
+      color: #a1a1aa;
     }
     .qr-wrap {
       background: #ffffff;
@@ -179,7 +181,7 @@
       display: inline-block;
       margin-bottom: 18px;
     }
-    #qrcode img, #customer-qr img {
+    #qrcode img, #qrcode canvas, #customer-qr img, #customer-qr canvas {
       display: block;
       margin: 0 auto;
     }
@@ -188,9 +190,178 @@
       flex-direction: column;
       gap: 10px;
     }
+    .error {
+      color: #fb7185;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+    .expired-box {
+      padding: 28px 16px;
+      text-align: center;
+    }
+    .expired-box h2 {
+      color: var(--red);
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .expired-box p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* BOTTOM SLIDE-UP HISTORY DRAWER */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 40;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .history-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: #121216;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      z-index: 50;
+      transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 68px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .history-drawer.open {
+      height: 76vh;
+    }
+    .drawer-handle-bar {
+      padding: 10px 20px 14px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .handle-pill {
+      width: 42px;
+      height: 4px;
+      background: #3f3f46;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .drawer-toggle-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .empty-history {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 40px 16px;
+    }
+    .tx-card {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .tx-amount {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .tx-amount span { color: var(--red); }
+    .tx-time {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .tx-msg {
+      font-size: 13px;
+      color: #d4d4d8;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .status-btn {
+      border: 1px solid var(--border);
+      background: #121216;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .status-btn.active-paid {
+      background: rgba(22, 163, 74, 0.2);
+      border-color: var(--green);
+      color: #4ade80;
+    }
+    .status-btn.active-hold {
+      background: rgba(217, 119, 6, 0.2);
+      border-color: var(--amber);
+      color: #fbbf24;
+    }
+    .status-btn.active-notpaid {
+      background: rgba(225, 29, 72, 0.2);
+      border-color: var(--red);
+      color: #fb7185;
+    }
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: var(--red);
@@ -208,13 +379,6 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    .error {
-      color: #fb7185;
-      font-size: 13px;
-      margin-top: 10px;
-      display: none;
-      text-align: center;
-    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -231,93 +395,122 @@
     <div id="generator-view">
       <div class="card">
         <div class="field">
-          <label for="upiId">Your UPI ID (pa)</label>
-          <input id="upiId" type="text" placeholder="8125388033@ibl" autocomplete="off" />
+          <label for="amount">Amount (₹)</label>
+          <div class="amount-wrap">
+            <span>₹</span>
+            <input id="amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="500" />
+          </div>
         </div>
         <div class="field">
-          <label for="payeeName">Payee / Business Name (pn)</label>
-          <input id="payeeName" type="text" placeholder="Detailing Mafia Car Decor" />
+          <label for="message">Custom Message</label>
+          <textarea id="message" placeholder="e.g. Car detailing advance for Order #101"></textarea>
         </div>
-        <div class="row">
-          <div class="field">
-            <label for="amount">Amount (₹)</label>
-            <div class="amount-wrap">
-              <span>₹</span>
-              <input id="amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="499" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="note">Order Note (tn)</label>
-            <input id="note" type="text" placeholder="Order #101" />
-          </div>
-        </div>
-        <button class="btn btn-red" id="generateBtn" style="margin-top: 16px;">
-          Generate Payment Link &amp; QR
+        <button class="btn btn-red" id="generateBtn" style="margin-top: 14px;">
+          Generate QR
         </button>
         <div class="error" id="errorMsg"></div>
       </div>
 
       <div class="card result-card" id="resultCard">
         <div class="amount-display"><span>₹</span><span id="dispAmount" style="color:#fff">0</span></div>
-        <div class="meta" id="dispMeta"></div>
+        <div class="meta" id="dispMsg"></div>
+        <div class="timer-badge" id="merchantTimer">Expires in 03:00:00</div>
 
-        <div class="qr-wrap">
-          <div id="qrcode"></div>
+        <div id="merchantQrArea">
+          <div class="qr-wrap">
+            <div id="qrcode"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-red" id="downloadQrBtn">Download QR as Image</button>
+            <a id="waShareBtn" class="btn btn-wa" target="_blank" rel="noopener">Share to WhatsApp</a>
+            <a id="openWaBtn" class="btn btn-dark" href="https://wa.me/" target="_blank" rel="noopener">Open WhatsApp</a>
+          </div>
         </div>
 
-        <div class="actions">
-          <a id="waShareBtn" class="btn btn-wa" target="_blank" rel="noopener">
-            Share on WhatsApp DM
-          </a>
-          <div class="row">
-            <button class="btn btn-dark" id="copyDmBtn">Copy for IG DM</button>
-            <a id="directUpiBtn" class="btn btn-dark">Open UPI App</a>
-          </div>
+        <div id="merchantExpiredArea" class="expired-box hidden">
+          <h2>QR Expired</h2>
+          <p>This QR code has passed its 3-hour limit. Generate a new one above.</p>
         </div>
       </div>
     </div>
 
-    <!-- CUSTOMER PAY VIEW (WHEN OPENED FROM DM LINK) -->
+    <!-- CUSTOMER PAY VIEW (OPENED FROM SHARED WHATSAPP LINK) -->
     <div id="customer-view" class="hidden">
       <div class="card" style="text-align:center;">
-        <div class="meta" style="margin-bottom:6px;">Payment Request</div>
-        <div class="amount-display"><span>₹</span><span id="custAmount" style="color:#fff">0</span></div>
-        <div class="meta" id="custMeta"></div>
+        <div id="custActiveArea">
+          <div class="meta" style="margin-bottom:6px;">Payment Request • Detailing Mafia Car Decor</div>
+          <div class="amount-display"><span>₹</span><span id="custAmount" style="color:#fff">0</span></div>
+          <div class="meta" id="custMsg"></div>
+          <div class="timer-badge" id="custTimer">Expires in 03:00:00</div>
 
-        <div class="qr-wrap">
-          <div id="customer-qr"></div>
+          <div class="qr-wrap">
+            <div id="customer-qr"></div>
+          </div>
+
+          <div class="actions">
+            <a id="custPayBtn" class="btn btn-red">Pay Now via UPI</a>
+            <button class="btn btn-dark" id="custCopyUpiBtn">Copy UPI ID</button>
+          </div>
         </div>
 
-        <div class="actions">
-          <a id="custPayBtn" class="btn btn-red">Pay Now via UPI</a>
-          <button class="btn btn-dark" id="custCopyUpiBtn">Copy UPI ID</button>
+        <div id="custExpiredArea" class="expired-box hidden">
+          <h2>Payment Link Expired</h2>
+          <p>This payment QR was valid for 3 hours and has expired. Please request a new link.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast">Copied!</div>
+  <!-- BOTTOM SLIDE-UP HISTORY DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="history-drawer" id="historyDrawer">
+    <div class="drawer-handle-bar" id="drawerHandle">
+      <div class="handle-pill"></div>
+      <div class="drawer-header">
+        <div class="drawer-title">
+          History <span class="count-badge" id="historyCount">0</span>
+        </div>
+        <div class="drawer-toggle-text" id="drawerToggleText">Tap to open</div>
+      </div>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <div class="toast" id="toast">Done!</div>
 
   <script>
+    // ===== BACKEND CONFIG =====
     const UPI_ID = "8125388033@ibl";
     const SHOP_NAME = "Detailing Mafia Car Decor";
+    const QR_DURATION_MS = 3 * 60 * 60 * 1000; // 3 hours
+    const HISTORY_KEY = "payapp_tx_history_v1";
+    // ==========================
 
-    const upiInput = document.getElementById('upiId');
-    const nameInput = document.getElementById('payeeName');
     const amountInput = document.getElementById('amount');
-    const noteInput = document.getElementById('note');
+    const messageInput = document.getElementById('message');
     const generateBtn = document.getElementById('generateBtn');
     const errorMsg = document.getElementById('errorMsg');
     const resultCard = document.getElementById('resultCard');
     const dispAmount = document.getElementById('dispAmount');
-    const dispMeta = document.getElementById('dispMeta');
+    const dispMsg = document.getElementById('dispMsg');
+    const merchantTimer = document.getElementById('merchantTimer');
+    const merchantQrArea = document.getElementById('merchantQrArea');
+    const merchantExpiredArea = document.getElementById('merchantExpiredArea');
     const qrContainer = document.getElementById('qrcode');
+    const downloadQrBtn = document.getElementById('downloadQrBtn');
     const waShareBtn = document.getElementById('waShareBtn');
-    const copyDmBtn = document.getElementById('copyDmBtn');
-    const directUpiBtn = document.getElementById('directUpiBtn');
     const toast = document.getElementById('toast');
 
-    let latestDmText = '';
+    const historyDrawer = document.getElementById('historyDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const drawerHandle = document.getElementById('drawerHandle');
+    const drawerToggleText = document.getElementById('drawerToggleText');
+    const historyCount = document.getElementById('historyCount');
+    const historyList = document.getElementById('historyList');
+
+    let currentTx = null;
+    let timerInterval = null;
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -325,23 +518,22 @@
       setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
-    function buildUpiLink(pa, pn, am, tn) {
+    function buildUpiLink(am, tn) {
       const params = new URLSearchParams();
-      params.set('pa', pa);
-      if (pn) params.set('pn', pn);
-      if (am) params.set('am', am);
+      params.set('pa', UPI_ID);
+      params.set('pn', SHOP_NAME);
+      params.set('am', am);
       params.set('cu', 'INR');
       if (tn) params.set('tn', tn);
       return 'upi://pay?' + params.toString();
     }
 
-    function buildShareablePageUrl(pa, pn, am, tn) {
+    function buildShareablePageUrl(am, tn, exp) {
       const base = window.location.origin + window.location.pathname;
       const params = new URLSearchParams();
-      params.set('pa', pa);
-      if (pn) params.set('pn', pn);
-      if (am) params.set('am', am);
+      params.set('am', am);
       if (tn) params.set('tn', tn);
+      params.set('exp', String(exp));
       return base + '?' + params.toString();
     }
 
@@ -357,42 +549,182 @@
       });
     }
 
-    // Check if opened by a customer from a shared DM link
+    function formatRemaining(ms) {
+      if (ms <= 0) return '00:00:00';
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function updateTxStatus(id, newStatus) {
+      const list = loadHistory().map(tx =>
+        tx.id === id ? { ...tx, status: newStatus } : tx
+      );
+      saveHistory(list);
+      showToast(`Marked as ${newStatus}`);
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      historyCount.textContent = list.length;
+
+      if (list.length === 0) {
+        historyList.innerHTML = '<div class="empty-history">No transactions yet. Generate a QR to see it here.</div>';
+        return;
+      }
+
+      historyList.innerHTML = list.map(tx => {
+        const timeStr = new Date(tx.createdAt).toLocaleString([], {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        });
+        const isExpired = Date.now() > tx.exp;
+        return `
+          <div class="tx-card">
+            <div class="tx-top">
+              <div class="tx-amount"><span>₹</span>${tx.am}</div>
+              <div class="tx-time">${timeStr}<br>${isExpired ? 'Expired' : 'Active (3h)'}</div>
+            </div>
+            <div class="tx-msg">${tx.tn ? tx.tn.replace(/</g, '&lt;') : 'No message'}</div>
+            <div class="status-row">
+              <button class="status-btn ${tx.status === 'Paid' ? 'active-paid' : ''}" onclick="updateTxStatus('${tx.id}', 'Paid')">Paid</button>
+              <button class="status-btn ${tx.status === 'Hold' ? 'active-hold' : ''}" onclick="updateTxStatus('${tx.id}', 'Hold')">Hold</button>
+              <button class="status-btn ${tx.status === 'Not Paid' ? 'active-notpaid' : ''}" onclick="updateTxStatus('${tx.id}', 'Not Paid')">Not Paid</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleDrawer(forceState) {
+      const isOpen = typeof forceState === 'boolean' ? forceState : !historyDrawer.classList.contains('open');
+      historyDrawer.classList.toggle('open', isOpen);
+      drawerBackdrop.classList.toggle('open', isOpen);
+      drawerToggleText.textContent = isOpen ? 'Tap to close' : 'Tap to open';
+    }
+
+    drawerHandle.addEventListener('click', () => toggleDrawer());
+    drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
+
+    function startCountdown(expTime, badgeEl, activeEl, expiredEl) {
+      if (timerInterval) clearInterval(timerInterval);
+      function tick() {
+        const rem = expTime - Date.now();
+        if (rem <= 0) {
+          clearInterval(timerInterval);
+          badgeEl.textContent = 'Expired';
+          badgeEl.classList.add('expired');
+          activeEl.classList.add('hidden');
+          expiredEl.classList.remove('hidden');
+        } else {
+          badgeEl.textContent = 'Expires in ' + formatRemaining(rem);
+          badgeEl.classList.remove('expired');
+          activeEl.classList.remove('hidden');
+          expiredEl.classList.add('hidden');
+        }
+      }
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    // Download QR as clean PNG image
+    downloadQrBtn.addEventListener('click', () => {
+      if (!currentTx) return;
+      const qrCanvas = qrContainer.querySelector('canvas');
+      const qrImg = qrContainer.querySelector('img');
+      const source = qrCanvas || qrImg;
+      if (!source) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 410;
+      const ctx = canvas.getContext('2d');
+
+      // White card background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Header bar
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, canvas.width, 72);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(SHOP_NAME, 160, 32);
+      ctx.fillStyle = '#e11d48';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.fillText('₹' + currentTx.am, 160, 58);
+
+      // Draw QR
+      ctx.drawImage(source, 60, 92, 200, 200);
+
+      // Message & Expiry note
+      ctx.fillStyle = '#18181b';
+      ctx.font = '600 13px system-ui, sans-serif';
+      const msgText = (currentTx.tn || 'Scan to pay via UPI').slice(0, 34);
+      ctx.fillText(msgText, 160, 325);
+
+      ctx.fillStyle = '#71717a';
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText(UPI_ID, 160, 350);
+      ctx.fillText('Valid for 3 hours', 160, 374);
+
+      const link = document.createElement('a');
+      link.download = `Payment-QR-${currentTx.am}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('QR image downloaded!');
+    });
+
+    // Check if opened by a customer via shared link
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('pa') && urlParams.get('am')) {
-      const pa = urlParams.get('pa').trim();
-      const pn = (urlParams.get('pn') || SHOP_NAME).trim();
+    if (urlParams.get('am') && urlParams.get('exp')) {
       const am = urlParams.get('am').trim();
       const tn = (urlParams.get('tn') || '').trim();
-      const upiUrl = buildUpiLink(pa, pn, am, tn);
+      const exp = Number(urlParams.get('exp'));
 
       document.getElementById('generator-view').classList.add('hidden');
+      document.getElementById('historyDrawer').classList.add('hidden');
       document.getElementById('customer-view').classList.remove('hidden');
-      document.getElementById('custAmount').textContent = am;
-      document.getElementById('custMeta').textContent = pn + (tn ? ' • ' + tn : '') + ' (' + pa + ')';
-      document.getElementById('custPayBtn').href = upiUrl;
 
+      document.getElementById('custAmount').textContent = am;
+      document.getElementById('custMsg').textContent = tn || 'Scan or tap below to pay';
+
+      const upiUrl = buildUpiLink(am, tn);
+      document.getElementById('custPayBtn').href = upiUrl;
       renderQR(document.getElementById('customer-qr'), upiUrl);
 
       document.getElementById('custCopyUpiBtn').addEventListener('click', () => {
-        navigator.clipboard.writeText(pa).then(() => showToast('UPI ID copied!'));
+        navigator.clipboard.writeText(UPI_ID).then(() => showToast('UPI ID copied!'));
       });
+
+      startCountdown(
+        exp,
+        document.getElementById('custTimer'),
+        document.getElementById('custActiveArea'),
+        document.getElementById('custExpiredArea')
+      );
     } else {
-      // Load saved merchant details or defaults
-      upiInput.value = localStorage.getItem('payapp_pa') || UPI_ID;
-      nameInput.value = localStorage.getItem('payapp_pn') || SHOP_NAME;
+      renderHistory();
 
       generateBtn.addEventListener('click', () => {
-        const pa = upiInput.value.trim();
-        const pn = nameInput.value.trim();
         const am = amountInput.value.trim();
-        const tn = noteInput.value.trim();
+        const tn = messageInput.value.trim();
 
-        if (!pa || !pa.includes('@')) {
-          errorMsg.textContent = 'Enter a valid UPI ID (example: 8125388033@ibl)';
-          errorMsg.style.display = 'block';
-          return;
-        }
         if (!am || Number(am) <= 0) {
           errorMsg.textContent = 'Enter a valid amount greater than ₹0';
           errorMsg.style.display = 'block';
@@ -400,31 +732,40 @@
         }
         errorMsg.style.display = 'none';
 
-        localStorage.setItem('payapp_pa', pa);
-        localStorage.setItem('payapp_pn', pn);
+        const now = Date.now();
+        const exp = now + QR_DURATION_MS;
+        const tx = {
+          id: 'tx_' + now,
+          am,
+          tn,
+          createdAt: now,
+          exp,
+          status: 'Not Paid'
+        };
+        currentTx = tx;
 
-        const upiUrl = buildUpiLink(pa, pn, am, tn);
-        const webPayUrl = buildShareablePageUrl(pa, pn, am, tn);
+        const list = loadHistory();
+        list.unshift(tx);
+        saveHistory(list);
+
+        const upiUrl = buildUpiLink(am, tn);
+        const shareUrl = buildShareablePageUrl(am, tn, exp);
 
         dispAmount.textContent = am;
-        dispMeta.textContent = (pn || pa) + (tn ? ' • ' + tn : '');
-
+        dispMsg.textContent = tn || SHOP_NAME;
         renderQR(qrContainer, upiUrl);
 
-        latestDmText =
-          `Payment Request: ₹${am}` +
-          (tn ? `\nFor: ${tn}` : '') +
-          `\n\nPay here (GPay / PhonePe / Paytm):\n${webPayUrl}`;
+        const waText =
+          `*${SHOP_NAME}*\n` +
+          `Amount: *₹${am}*\n` +
+          (tn ? `Note: ${tn}\n` : '') +
+          `\nPay now (valid for 3 hours):\n${shareUrl}`;
 
-        waShareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(latestDmText);
-        directUpiBtn.href = upiUrl;
+        waShareBtn.href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+
         resultCard.classList.add('show');
+        startCountdown(exp, merchantTimer, merchantQrArea, merchantExpiredArea);
         resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
-
-      copyDmBtn.addEventListener('click', () => {
-        if (!latestDmText) return;
-        navigator.clipboard.writeText(latestDmText).then(() => showToast('DM link copied!'));
       });
     }
 
